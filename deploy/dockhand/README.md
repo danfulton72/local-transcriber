@@ -235,6 +235,16 @@ does not copy or migrate persistent data.
 Do not select any option that deletes host bind data or volumes during the
 handover.
 
+## P4 to T4 migration
+
+1. Confirm the NVIDIA driver and NVIDIA Container Toolkit can access the T4 (`nvidia-smi` and a CUDA container test).
+2. In Dockhand set `T4_UUID=GPU-...` to the T4 UUID from `nvidia-smi -L`, remove any obsolete `P4_UUID` setting, and validate the rendered Compose configuration before deployment.
+3. The Whisper image keeps its old `p4` name because it is built locally and not published by this repository. Check that its CTranslate2/CUDA binaries support the T4 (compute capability 7.5) before removing your rollback path.
+4. Whisper uses `WHISPER_COMPUTE_TYPE=float16`.
+5. Deploy the Git stack, test STT and an admin speaker-analysis run, and check GPU memory with `nvidia-smi` during overlapping use. Whisper, Kokoro and the speaker analyzer share the card, so keep `SPEAKER_UNLOAD_AFTER_DIARIZATION=true` until measured headroom justifies a change.
+
+Do not remove host bind mounts or persistent recordings/model caches.
+
 ## Verification
 
 After deployment, on the Docker host:
@@ -270,7 +280,7 @@ Expected:
 http://wyoming-openai-gateway:8555/v1
 ```
 
-Check analyzer health and P4 visibility:
+Check analyzer health and T4 visibility:
 
 ```bash
 docker exec -i local-transcriber python - <<'PY'

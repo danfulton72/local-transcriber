@@ -11,18 +11,18 @@ def load_installer():
     return module
 
 
-def test_voice_stack_overlay_uses_p4_and_internal_gateway():
+def test_voice_stack_overlay_uses_t4_and_internal_gateway():
     overlay = Path("deploy/voice-stack/compose.override.yml").read_text(encoding="utf-8")
 
     assert "${LOCAL_TRANSCRIBER_DIR:-/home/dan/voice/local-transcriber}" in overlay
     assert "GATEWAY_BASE_URL: http://wyoming-openai-gateway:8555/v1" in overlay
     assert "SPEAKER_SERVICE_URL: http://speaker-analyzer:9000" in overlay
-    assert 'device_ids: ["${P4_UUID}"]' in overlay
-    assert "NVIDIA_VISIBLE_DEVICES: ${P4_UUID}" in overlay
+    assert 'device_ids: ["${T4_UUID}"]' in overlay
+    assert "NVIDIA_VISIBLE_DEVICES: ${T4_UUID}" in overlay
     assert "SPEAKER_UNLOAD_AFTER_DIARIZATION: \"true\"" in overlay
     assert "${VOICE_SPEAKER_MODELS_DIR:-/home/dan/voice/speaker-model-cache}:/models" in overlay
     assert "llama-swap" not in overlay
-    assert "T4_UUID" not in overlay
+    assert "P4_UUID" not in overlay
     assert "networks: [ai]" not in overlay
 
 
@@ -31,7 +31,7 @@ def test_voice_stack_installer_targets_voice_home():
 
     assert "/home/dan/voice" in source
     assert "local-transcriber" in source
-    assert "P4_UUID" in source
+    assert "T4_UUID" in source
     assert "whisper" in source
     assert "piper" in source
     assert "wyoming-openai-gateway" in source

@@ -13,7 +13,7 @@ Open WebUI Realtime
       |
       v
 speech-to-speech bridge (CPU)
-      |-- STT --> Wyoming OpenAI Gateway --> Faster Whisper / P4
+      |-- STT --> Wyoming OpenAI Gateway --> Faster Whisper / T4
       |-- LLM --> llama-swap / T4
       '-- TTS --> Kokoro-FastAPI (GPU)
 ```

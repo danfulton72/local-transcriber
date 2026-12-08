@@ -13,7 +13,7 @@ services:
         reservations:
           devices:
             - driver: nvidia
-              device_ids: ["${P4_UUID}"]
+              device_ids: ["${T4_UUID}"]
               capabilities: [gpu]
 
   piper:
