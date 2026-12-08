@@ -76,16 +76,16 @@ Local Transcriber :8090  ───────> existing PostgreSQL
       |                                  v                 v
       |                           Faster Whisper         Piper
       |                                  |
-      |                               Tesla P4
+      |                               Tesla T4
       |
       +──── admin speaker analysis ──> speaker-analyzer
                                          |
-                                      Tesla P4
+                                      Tesla T4
 ```
 
 The app and analyzer join the voice stack's default Compose network. The production repository lives at `/home/dan/voice/local-transcriber`, recordings live inside that directory, and the pyannote/Hugging Face cache lives at `/home/dan/voice/speaker-model-cache`.
 
-Both Faster Whisper and pyannote use the existing `${P4_UUID}`. Speaker analysis is still admin-triggered and post-recording only. In the voice-stack deployment the analyzer releases pyannote from CUDA immediately after diarization, before it sends per-speaker clips through the existing Whisper gateway. That prevents pyannote from remaining resident on the 8 GB P4 after an analysis.
+Both Faster Whisper and pyannote use the existing `${T4_UUID}`. Speaker analysis is still admin-triggered and post-recording only. In the voice-stack deployment the analyzer releases pyannote from CUDA immediately after diarization, before it sends per-speaker clips through the existing Whisper gateway. That prevents pyannote from remaining resident on the 16 GB T4 after an analysis.
 
 The previous `deploy/ai-stack` integration remains available as a rollback/legacy path, but it is no longer the recommended production layout.
 
@@ -173,7 +173,7 @@ Remembered voiceprints are numeric speaker embeddings stored in your PostgreSQL 
 
 The Dockhand voice stack has an optional `realtime-voice` profile that
 exposes an OpenAI Realtime-compatible WebSocket for Open WebUI 0.12 voice
-calls. It keeps the existing hardware split: Faster Whisper remains on the P4,
+calls. It keeps the existing hardware split: Faster Whisper remains on the T4,
 Piper remains CPU-side, and the bridge delegates LLM/tool calls to an
 OpenAI-compatible endpoint such as llama-swap.
 
@@ -303,7 +303,7 @@ and place this repository at:
 /home/dan/voice/local-transcriber
 ```
 
-The uploaded/production voice stack already provides `whisper`, `piper`, `wyoming-openai-gateway`, `openwakeword`, and `P4_UUID`. Talk to Type adds only two services through a managed Compose override: `local-transcriber` and `speaker-analyzer`.
+The uploaded/production voice stack already provides `whisper`, `piper`, `wyoming-openai-gateway`, `openwakeword`, and `T4_UUID`. Talk to Type adds only two services through a managed Compose override: `local-transcriber` and `speaker-analyzer`.
 
 For a clean install:
 
@@ -327,7 +327,7 @@ docker compose up -d local-transcriber speaker-analyzer
 
 The base voice-stack `docker-compose.yml` is not modified. The installer creates the matching managed Compose override symlink and validates the combined project.
 
-Full migration, verification, P4-sharing and rollback instructions are in `deploy/voice-stack/README.md`.
+Full migration, verification, GPU-sharing and rollback instructions are in `deploy/voice-stack/README.md`.
 
 The older AI-stack/T4 integration remains under `deploy/ai-stack` only for rollback or installations that intentionally keep Talk to Type in that project.
 

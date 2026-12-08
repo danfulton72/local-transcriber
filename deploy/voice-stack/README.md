@@ -7,7 +7,7 @@ It targets the existing stack layout:
 ```text
 /home/dan/voice/
     docker-compose.yml
-    .env                  # contains VOICE_GPU_UUID
+    .env                  # contains T4_UUID
     whisper/
     whisper-data/
     piper-data/
@@ -41,7 +41,7 @@ local-transcriber :8090
                                Tesla T4
 ```
 
-Both Faster Whisper and pyannote are pinned to the same `${VOICE_GPU_UUID}`.
+Both Faster Whisper and pyannote are pinned to the same `${T4_UUID}`.
 The speaker analyzer is admin-triggered and loads pyannote only when needed.
 With `SPEAKER_UNLOAD_AFTER_DIARIZATION=true`, it releases pyannote's CUDA
 residency after diarization and before sending speaker-turn clips through the
@@ -62,7 +62,7 @@ Place this repository at:
 Ensure the voice stack root `.env` already contains the Tesla T4 UUID:
 
 ```env
-VOICE_GPU_UUID=GPU-...
+T4_UUID=GPU-...
 ```
 
 Then:
@@ -163,7 +163,7 @@ cd /home/dan/voice/local-transcriber
 python deploy/voice-stack/install.py
 ```
 
-The installer checks that `VOICE_GPU_UUID` is configured and that the Compose
+The installer checks that `T4_UUID` is configured and that the Compose
 project contains `whisper`, `piper` and `wyoming-openai-gateway`.
 
 ### 6. Build, migrate and start
